@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import ttk
 
 class Node:
     def __init__(self, value):
@@ -187,6 +188,25 @@ class SinglyLinkedList:
 
     #def to_list_reverse(self):
 
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+        self._size = 0
+
+    def add_at_beginning(self, value):
+        new_node = Node(value)
+
+        new_node.next_node = self.head
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+
+        self.head = new_node
+        self._size += 1
+
+
+
 
 
 
@@ -194,32 +214,50 @@ class SinglyLinkedList:
 
 # --- UPROSZCZONY INTERFEJS TKINTER  --- BY GEMINI
 
-moja_lista = SinglyLinkedList()
+# Słownik przechowujący instancje list (muszą być zdefiniowane w Twoim kodzie)
+struktury = {
+    "Lista Jednokierunkowa": SinglyLinkedList(),
+    "Lista Dwukierunkowa": DoublyLinkedList()
+}
+
+# Główny wskaźnik na aktywną listę
+moja_lista = struktury["Lista Jednokierunkowa"]
+
+
+def zmiana_struktury(event):
+    """Przełącza aktualną strukturę danych w zależności od wyboru w Combobox."""
+    global moja_lista
+    wybrana = combo_wybor.get()
+    moja_lista = struktury[wybrana]
+
+    # Przycisk to_list_reverse() działa tylko dla listy dwukierunkowej
+    if wybrana == "Lista Dwukierunkowa":
+        btn_reverse.config(state=tk.NORMAL)
+    else:
+        btn_reverse.config(state=tk.DISABLED)
+
+    odswiez_i_pokaz_liste(f"Zmieniono strukturę na: {wybrana}")
 
 
 def odswiez_i_pokaz_liste(operacja="", wynik_operacji=None):
-    """Funkcja generuje tekstowy opis i odświeża interfejs."""
-
-    # TUTAJ przechodzimy przez węzły listy od head do tail, aby wyciągnąć czytelne wartości tekstowe
+    """Pobiera dane z aktywnej struktury i odświeża napisy w GUI."""
     elementy_tekstowe = []
     aktualny_wezel = moja_lista.head
     while aktualny_wezel is not None:
         elementy_tekstowe.append(str(aktualny_wezel.value))
         aktualny_wezel = aktualny_wezel.next_node
 
-    # TUTAJ łączymy elementy strzałkami, tworząc ładną reprezentację graficzną (np. 1 -> 2 -> 3)
     if elementy_tekstowe:
-        ladny_string_listy = " -> ".join(elementy_tekstowe)
+        if combo_wybor.get() == "Lista Dwukierunkowa":
+            ladny_string_listy = " <-> ".join(elementy_tekstowe)
+        else:
+            ladny_string_listy = " -> ".join(elementy_tekstowe)
     else:
         ladny_string_listy = "Lista jest pusta"
 
-    # TUTAJ aktualizujemy główny napis na ekranie, który pokazuje bieżącą strukturę
     label_wizualizacja.config(text=f"Bieżąca zawartość listy:\n{ladny_string_listy}")
-
-    # TUTAJ aktualizujemy licznik elementów na podstawie Twojej metody count_elements()
     label_licznik.config(text=f"Liczba elementów: {moja_lista.count_elements()}")
 
-    # TUTAJ przygotowujemy informację o ostatnio wykonanej akcji dla dolnego komunikatu
     status_text = f"Ostatnia akcja: {operacja}"
     if wynik_operacji is not None:
         status_text += f" (Zwrócono z funkcji: {wynik_operacji})"
@@ -267,7 +305,6 @@ def klik_find():
     if val:
         wynik = moja_lista.find(val)
         entry_value.delete(0, tk.END)
-        # Zamieniamy obiekt Node na czytelny tekst dla użytkownika
         tekst_wezla = f"Obiekt Node z wartością '{wynik.value}'" if wynik else "None"
         odswiez_i_pokaz_liste(f"find('{val}')", tekst_wezla)
 
@@ -275,7 +312,6 @@ def klik_find():
 def klik_to_list():
     wynik_lista = moja_lista.to_list()
     entry_value.delete(0, tk.END)
-    # Wyciągamy wartości z obiektów Node zwróconych przez Twoją metodę to_list()
     wartosci = [str(node.value) for node in wynik_lista]
     odswiez_i_pokaz_liste("to_list()", f"Python list: {wartosci}")
 
@@ -286,35 +322,65 @@ def klik_count_elements():
     odswiez_i_pokaz_liste("count_elements()", wynik)
 
 
-# Budowa struktury okna aplikacji
-app_window = tk.Tk()
-app_window.title("SinglyLinkedList Visual Tester")
-app_window.geometry("550x450")
+def klik_to_list_reverse():
+    if hasattr(moja_lista, 'to_list_reverse'):
+        wynik_lista = moja_lista.to_list_reverse()
+        entry_value.delete(0, tk.END)
+        wartosci = [str(node.value) for node in wynik_lista]
+        odswiez_i_pokaz_liste("to_list_reverse()", f"Python list (od tyłu): {wartosci}")
 
+
+# Tworzenie okna głównego
+app_window = tk.Tk()
+app_window.title("List Visual Tester")
+app_window.geometry("550x520")
+
+# Element wyboru struktury (Lista rozwijana)
+tk.Label(app_window, text="Wybierz strukturę danych:", font=("Arial", 10, "bold")).pack(pady=5)
+combo_wybor = ttk.Combobox(app_window, values=["Lista Jednokierunkowa", "Lista Dwukierunkowa"], state="readonly",
+                           width=25)
+combo_wybor.set("Lista Jednokierunkowa")
+combo_wybor.pack(pady=5)
+combo_wybor.bind("<<ComboboxSelected>>", zmiana_struktury)
+
+# Pole wejściowe
 tk.Label(app_window, text="Wpisz wartość (argument 'value'):").pack(pady=5)
 entry_value = tk.Entry(app_window, width=30)
 entry_value.pack(pady=5)
 
+# Panel przycisków
 frame_przyciski = tk.Frame(app_window)
 frame_przyciski.pack(pady=5)
 
-tk.Button(frame_przyciski, text="add_at_beginning()", width=22, command=klik_add_at_beginning).grid(row=0, column=0, padx=5, pady=5)
+tk.Button(frame_przyciski, text="add_at_beginning()", width=22, command=klik_add_at_beginning).grid(row=0, column=0,
+                                                                                                    padx=5, pady=5)
 tk.Button(frame_przyciski, text="add_at_end()", width=22, command=klik_add_at_end).grid(row=0, column=1, padx=5, pady=5)
 
-tk.Button(frame_przyciski, text="remove_from_beginning()", width=22, command=klik_remove_from_beginning).grid(row=1, column=0, padx=5, pady=5)
-tk.Button(frame_przyciski, text="remove_from_end()", width=22, command=klik_remove_from_end).grid(row=1, column=1, padx=5, pady=5)
+tk.Button(frame_przyciski, text="remove_from_beginning()", width=22, command=klik_remove_from_beginning).grid(row=1,
+                                                                                                              column=0,
+                                                                                                              padx=5,
+                                                                                                              pady=5)
+tk.Button(frame_przyciski, text="remove_from_end()", width=22, command=klik_remove_from_end).grid(row=1, column=1,
+                                                                                                  padx=5, pady=5)
 
-tk.Button(frame_przyciski, text="remove_value()", width=22, command=klik_remove_value).grid(row=2, column=0, padx=5, pady=5)
+tk.Button(frame_przyciski, text="remove_value()", width=22, command=klik_remove_value).grid(row=2, column=0, padx=5,
+                                                                                            pady=5)
 tk.Button(frame_przyciski, text="find()", width=22, command=klik_find).grid(row=2, column=1, padx=5, pady=5)
 
 tk.Button(frame_przyciski, text="to_list()", width=22, command=klik_to_list).grid(row=3, column=0, padx=5, pady=5)
-tk.Button(frame_przyciski, text="count_elements()", width=22, command=klik_count_elements).grid(row=3, column=1, padx=5, pady=5)
+tk.Button(frame_przyciski, text="count_elements()", width=22, command=klik_count_elements).grid(row=3, column=1, padx=5,
+                                                                                                pady=5)
 
-# --- TUTAJ są elementy graficzne, w których program na bieżąco ładnie wyświetla stany i listy ---
+btn_reverse = tk.Button(frame_przyciski, text="to_list_reverse()", width=46, command=klik_to_list_reverse,
+                        state=tk.DISABLED)
+btn_reverse.grid(row=4, column=0, columnspan=2, padx=5, pady=5)
+
+# Etykiety informacyjne i wizualizacja
 label_licznik = tk.Label(app_window, text="Liczba elementów: 0", font=("Arial", 10))
 label_licznik.pack(pady=5)
 
-label_wizualizacja = tk.Label(app_window, text="Bieżąca zawartość listy:\nLista jest pusta", font=("Arial", 12, "bold"), fg="green")
+label_wizualizacja = tk.Label(app_window, text="Bieżąca zawartość listy:\nLista jest pusta", font=("Arial", 12, "bold"),
+                              fg="green")
 label_wizualizacja.pack(pady=10)
 
 label_status = tk.Label(app_window, text="Ostatnia akcja: Brak działania", font=("Arial", 9, "italic"), fg="blue")
