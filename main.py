@@ -127,11 +127,7 @@ class SinglyLinkedList:
 
 
 
-class DoublyLinkedList():
-    def __init__(self):
-        self.head = None
-        self.tail = None
-        self._size = 0
+class DoublyLinkedList(SinglyLinkedList):
 
     def add_at_beginning(self, value):
         new_node = Node(value)
@@ -168,8 +164,8 @@ class DoublyLinkedList():
 
         if self.head is None:
             self.tail = None
-
-        self.head.previous_node = None
+        else:
+            self.head.previous_node = None
 
         self._size -= 1
         return removed_value
@@ -216,25 +212,6 @@ class DoublyLinkedList():
         self._size -= 1
         return removed_value
 
-
-    def find(self, value):
-        zmienna = self.head
-        while zmienna is not None:
-            if zmienna.value == value:
-                return zmienna
-            zmienna = zmienna.next_node
-
-    def to_list(self):
-        zmienna = self.head
-        lista = []
-        while zmienna is not None:
-            lista.append(zmienna)
-            zmienna = zmienna.next_node
-        return lista
-
-    def count_elements(self):
-        return self._size
-
     def to_list_reverse(self):
         zmienna = self.tail
         lista = []
@@ -252,114 +229,53 @@ class DoublyLinkedList():
 
 
 
-class CircularSinglyLinkedList:
-    def __init__(self):
-        self.head = None
-        self.tail = None
-        self._size = 0
-
+class CircularSinglyLinkedList(SinglyLinkedList):
     def add_at_beginning(self, value):
-        new_node = Node(value)
-        new_node.next_node = self.head
-
-        if self.head is None:
-            self.tail = new_node
-            self.tail = new_node
-        self.head = new_node
-        self._size += 1
+        super().add_at_beginning(value)
+        self.tail.next_node = self.head
 
     def add_at_end(self, value):
-        new_node = Node(value)
-        if self.head is None:
-            self.head = new_node
-            self.tail = new_node
-        else:
-            self.tail.next_node = new_node
-            self.tail = new_node
-        self._size += 1
+        super().add_at_end(value)
+        self.tail.next_node = self.head
 
     def remove_from_beginning(self):
-        if self.head is None:
-            return None
-
-        removed_value = self.head.value
-        self.head = self.head.next_node
-
-        if self.head is None:
-            self.tail = None
-
-        self._size -= 1
-        return removed_value
+        super().remove_from_beginning()
+        self.tail.next_node = self.head
 
     def remove_from_end(self):
-        if self.head is None:
-            return None
-
-        if self.head == self.tail:
-            return self.remove_from_beginning()
-
-        removed_value = self.tail.value
-
-        zmienna = self.head
-        while zmienna.next_node != self.tail:
-            zmienna = zmienna.next_node
-
-        zmienna.next_node = None
-        self.tail = zmienna
-
-        self._size -= 1
-        return removed_value
+        super().remove_from_end()
+        self.tail.next_node = self.head
 
     def remove_value(self, value):
-        if self.head is None:
-            return None
-
-        if self.head.value == value:
-            return self.remove_from_beginning()
-
-        zmienna = self.head
-        while zmienna.next_node is not None:
-            if zmienna.next_node.value == value:
-                removed_value = zmienna.next_node.value
-
-                if zmienna.next_node == self.tail:
-                    self.tail = zmienna
-
-                zmienna.next_node = zmienna.next_node.next_node
-
-                self._size -= 1
-                return removed_value
-
-            zmienna = zmienna.next_node
-
-        return None
-
-    def find(self, value):
-        zmienna = self.head
-
-        while zmienna is not None:
-            if zmienna.value == value:
-                return zmienna
-            zmienna = zmienna.next_node
-        return None
-
-    def to_list(self):
-        zmienna = self.head
-        lista = []
-        while zmienna is not None:
-            lista.append(zmienna)
-            zmienna = zmienna.next_node
-        return lista
-
-    def count_elements(self):
-        return self._size
-
-    #def to_list_reverse(self):
+        super().remove_value()
+        self.tail.next_node = self.head
 
 
+class CircularDoublyLinkedList(DoublyLinkedList):
+    def add_at_beginning(self, value):
+        super().add_at_beginning(value)
+        self.tail.next_node = self.head
+        self.head.previous_node = self.tail
 
+    def add_at_end(self, value):
+        super().add_at_end(value)
+        self.tail.next_node = self.head
+        self.head.previous_node = self.tail
 
+    def remove_from_beginning(self):
+        super().remove_from_beginning()
+        self.tail.next_node = self.head
+        self.head.previous_node = self.tail
 
+    def remove_from_end(self):
+        super().remove_from_end()
+        self.tail.next_node = self.head
+        self.head.previous_node = self.tail
+
+    def remove_value(self, value):
+        super().remove_value()
+        self.tail.next_node = self.head
+        self.head.previous_node = self.tail
 
 
 # --- UPROSZCZONY INTERFEJS TKINTER  --- BY GEMINI
