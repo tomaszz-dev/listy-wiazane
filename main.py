@@ -348,7 +348,7 @@ class StackLIFO(SinglyLinkedList):
 
 
 
-
+# Interejs graficzny stworzony z wykorzystaniem AI Claude
 
 STRUKTURY = {
     "Lista jednokierunkowa": SinglyLinkedList,
