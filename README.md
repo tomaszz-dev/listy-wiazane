@@ -17,9 +17,16 @@ Listy wiązane, kolejka FIFO i stos LIFO. Projekt z interfejsem graficznym w Pyt
 
 
 ## Scenariusze testowe
-
-(-)
+1. Błąd w GUI
+   - Został wpisany tekst "test" w pole dla liczb całkowitych
+   - pojawia się komunikat "Błąd: wpis "test" nie jest liczbą całkowitą".
+2. Kilka elementów
+   - Zostały dodane kolejno na końcu 4,9,2
+   - Na ekranie wyświetlają się 4,9,2.
+3. Duplikaty
+   - Zostały dodane kolejno na końcu 4,9,4,2 i element i zostaje usunięta wartość "4"
+   - usuwana jest pierwsza wartość "4" od lewej.
 
 ## Narzędzie AI użyte w projekcie
 
-Został wykorzystany model Claude Sonnet 5.5 do stworzenia interfejsu graficznego programu
+Model Ai Claude Sonnet 5.5 został wykorzystany tylko do stworzenia interfejsu graficznego w bibliotece tkinter. 
