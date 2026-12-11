@@ -9,6 +9,12 @@ class Node:
         self.previous_node = None
 
 
+
+
+
+
+
+
 class SinglyLinkedList:
     def __init__(self):
         self.head = None
@@ -18,9 +24,10 @@ class SinglyLinkedList:
     def add_at_beginning(self, value):
         new_node = Node(value)
         new_node.next_node = self.head
+
         if self.head is None:
             self.tail = new_node
-
+            self.tail = new_node
         self.head = new_node
         self._size += 1
 
@@ -40,47 +47,40 @@ class SinglyLinkedList:
 
         removed_value = self.head.value
         self.head = self.head.next_node
-        self._size -= 1
 
         if self.head is None:
             self.tail = None
 
+        self._size -= 1
         return removed_value
 
     def remove_from_end(self):
         if self.head is None:
             return None
 
-        removed_value = self.tail.value
         if self.head == self.tail:
-            self.head = None
-            self.tail = None
-        else:
-            zmienna = self.head
-            while zmienna.next_node != self.tail:
-                zmienna = zmienna.next_node
-            zmienna.next_node = None
-            self.tail = zmienna
-        self._size -= 1
+            return self.remove_from_beginning()
 
+        removed_value = self.tail.value
+
+        zmienna = self.head
+        while zmienna.next_node != self.tail:
+            zmienna = zmienna.next_node
+
+        zmienna.next_node = None
+        self.tail = zmienna
+
+        self._size -= 1
         return removed_value
 
     def remove_value(self, value):
-        zmienna = self.head
-
         if self.head is None:
             return None
 
         if self.head.value == value:
-            removed_value = self.head.value
-            self.head = self.head.next_node
-            self._size -= 1
+            return self.remove_from_beginning()
 
-            if self.head is None:
-                self.tail = None
-
-            return removed_value
-
+        zmienna = self.head
         while zmienna.next_node is not None:
             if zmienna.next_node.value == value:
                 removed_value = zmienna.next_node.value
@@ -89,6 +89,7 @@ class SinglyLinkedList:
                     self.tail = zmienna
 
                 zmienna.next_node = zmienna.next_node.next_node
+
                 self._size -= 1
                 return removed_value
 
@@ -98,6 +99,7 @@ class SinglyLinkedList:
 
     def find(self, value):
         zmienna = self.head
+
         while zmienna is not None:
             if zmienna.value == value:
                 return zmienna
@@ -114,6 +116,15 @@ class SinglyLinkedList:
 
     def count_elements(self):
         return self._size
+
+
+
+
+
+
+
+
+
 
 
 class DoublyLinkedList:
