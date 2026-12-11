@@ -2,6 +2,10 @@ import tkinter as tk
 from tkinter import ttk
 
 
+
+
+
+
 class Node:
     def __init__(self, value):
         self.value = value
@@ -16,6 +20,8 @@ class Node:
 
 
 class SinglyLinkedList:
+    strzalka = "->"
+
     def __init__(self):
         self.head = None
         self.tail = None
@@ -97,28 +103,34 @@ class SinglyLinkedList:
 
         return None
 
+
     def find(self, value):
         zmienna = self.head
 
-        while zmienna is not None:
+        for _ in range(self._size):
             if zmienna.value == value:
                 return zmienna
             zmienna = zmienna.next_node
         return None
 
+
     def to_list(self):
         zmienna = self.head
         lista = []
-        while zmienna is not None:
-            lista.append(zmienna)
+        for _ in range(self._size):
+            lista.append(zmienna.value)
             zmienna = zmienna.next_node
         return lista
+
 
     def count_elements(self):
         return self._size
 
-    #def to_list_reverse(self):
 
+    def display(self):
+        if self.head is None:
+            return "Lista jest pusta"
+        return self.strzalka.join(str(v) for v in self.to_list())
 
 
 
@@ -128,6 +140,7 @@ class SinglyLinkedList:
 
 
 class DoublyLinkedList(SinglyLinkedList):
+    strzalka = "<->"
 
     def add_at_beginning(self, value):
         new_node = Node(value)
@@ -212,17 +225,14 @@ class DoublyLinkedList(SinglyLinkedList):
         self._size -= 1
         return removed_value
 
+
     def to_list_reverse(self):
         zmienna = self.tail
         lista = []
-        while zmienna is not None:
-            lista.append(zmienna)
+        for _ in range(self._size):
+            lista.append(zmienna.value)
             zmienna = zmienna.previous_node
         return lista
-
-
-
-
 
 
 
@@ -234,21 +244,38 @@ class CircularSinglyLinkedList(SinglyLinkedList):
         super().add_at_beginning(value)
         self.tail.next_node = self.head
 
+    # BEZ ZMIAN
     def add_at_end(self, value):
         super().add_at_end(value)
         self.tail.next_node = self.head
 
     def remove_from_beginning(self):
-        super().remove_from_beginning()
-        self.tail.next_node = self.head
+        if self.tail is not None:
+            self.tail.next_node = None
+        removed_value = super().remove_from_beginning()
+        if self.tail is not None:
+            self.tail.next_node = self.head
+        return removed_value
 
     def remove_from_end(self):
-        super().remove_from_end()
-        self.tail.next_node = self.head
+        if self.tail is not None:
+            self.tail.next_node = None
+        removed_value = super().remove_from_end()
+        if self.tail is not None:
+            self.tail.next_node = self.head
+        return removed_value
+
 
     def remove_value(self, value):
-        super().remove_value()
-        self.tail.next_node = self.head
+        if self.tail is not None:
+            self.tail.next_node = None
+        removed_value = super().remove_value(value)
+        if self.tail is not None:
+            self.tail.next_node = self.head
+        return removed_value
+
+
+
 
 
 class CircularDoublyLinkedList(DoublyLinkedList):
@@ -263,206 +290,284 @@ class CircularDoublyLinkedList(DoublyLinkedList):
         self.head.previous_node = self.tail
 
     def remove_from_beginning(self):
-        super().remove_from_beginning()
-        self.tail.next_node = self.head
-        self.head.previous_node = self.tail
+        if self.tail is not None:
+            self.tail.next_node = None
+            self.head.previous_node = None
+        removed_value = super().remove_from_beginning()
+        if self.tail is not None:
+            self.tail.next_node = self.head
+            self.head.previous_node = self.tail
+        return removed_value
 
     def remove_from_end(self):
-        super().remove_from_end()
-        self.tail.next_node = self.head
-        self.head.previous_node = self.tail
+        if self.tail is not None:
+            self.tail.next_node = None
+            self.head.previous_node = None
+        removed_value = super().remove_from_end()
+        if self.tail is not None:
+            self.tail.next_node = self.head
+            self.head.previous_node = self.tail
+        return removed_value
 
     def remove_value(self, value):
-        super().remove_value()
-        self.tail.next_node = self.head
-        self.head.previous_node = self.tail
+        if self.tail is not None:
+            self.tail.next_node = None
+            self.head.previous_node = None
+        removed_value = super().remove_value(value)
+        if self.tail is not None:
+            self.tail.next_node = self.head
+            self.head.previous_node = self.tail
+        return removed_value
 
 
-# --- UPROSZCZONY INTERFEJS TKINTER  --- BY GEMINI
+
+class QueueFIFO(SinglyLinkedList):
+    def enqueue(self, value):
+        self.add_at_end(value)
+
+    def dequeue(self):
+        return self.remove_from_beginning()
+
+    def peek(self):
+        if self.head is None:
+            return None
+        return self.head.value
 
 
-# Zakładamy, że klasy Node, SinglyLinkedList i DoublyLinkedList są już wyżej
+class StackLIFO(SinglyLinkedList):
+    def push(self, value):
+        self.add_at_beginning(value)
 
-struktury = {
-    "Lista Jednokierunkowa": SinglyLinkedList(),
-    "Lista Dwukierunkowa": DoublyLinkedList()
+    def pop(self):
+        return self.remove_from_beginning()
+
+    def peek(self):
+        if self.head is None:
+            return None
+        return self.head.value
+
+
+
+
+
+STRUKTURY = {
+    "Lista jednokierunkowa": SinglyLinkedList,
+    "Lista dwukierunkowa": DoublyLinkedList,
+    "Lista cykliczna jednokierunkowa": CircularSinglyLinkedList,
+    "Lista cykliczna dwukierunkowa": CircularDoublyLinkedList,
+    "Kolejka FIFO": QueueFIFO,
+    "Stos LIFO": StackLIFO,
 }
 
-aktualna_lista = struktury["Lista Jednokierunkowa"]
+app_window = tk.Tk()
+app_window.title("Struktury danych")
+app_window.geometry("900x520")
+
+struktury = {nazwa: klasa() for nazwa, klasa in STRUKTURY.items()}
+stan = {"poz": None}
+
+wybor = tk.StringVar(value="Lista jednokierunkowa")
+wpis = tk.StringVar()
+komunikat = tk.StringVar()
+info = tk.StringVar()
+wynik = tk.StringVar()
 
 
-def zmien_liste(event):
-    global aktualna_lista
-    wybor = lista_wyboru.get()
-    aktualna_lista = struktury[wybor]
+def aktualna():
+    return struktury[wybor.get()]
 
-    if wybor == "Lista Dwukierunkowa":
-        przycisk_odwroc.config(state=tk.NORMAL)
+
+def pobierz_liczbe():
+    tekst = wpis.get().strip()
+    try:
+        liczba = int(tekst)
+    except ValueError:
+        komunikat.set(f"Błąd: wpis „{tekst}” nie jest liczbą całkowitą.")
+        return None
+    komunikat.set("")
+    return liczba
+
+
+def zakoncz(tekst, poz=None):
+    stan["poz"] = poz
+    wynik.set(f"Ostatnia operacja: {tekst}")
+    wpis.set("")
+    pole_wpisu.focus_set()
+    odswiez()
+
+
+def dodaj(metoda, opis):
+    liczba = pobierz_liczbe()
+    if liczba is None:
+        return
+    getattr(aktualna(), metoda)(liczba)
+    zakoncz(f"{opis} {liczba}")
+
+
+def usun(metoda, opis):
+    komunikat.set("")
+    usuniety = getattr(aktualna(), metoda)()
+    if usuniety is None:
+        zakoncz("struktura jest pusta")
     else:
-        przycisk_odwroc.config(state=tk.DISABLED)
-
-    odswiez_widok(f"Przełączono na: {wybor}")
-
-
-def odswiez_widok(akcja="", zwrocono=None):
-    wezel = aktualna_lista.head
-    poprzedni = None
-    bledy = []
-    dwukierunkowa = (lista_wyboru.get() == "Lista Dwukierunkowa")
-
-    if dwukierunkowa and wezel is not None and wezel.previous_node is not None:
-        bledy.append("BŁĄD: head.previous_node nie wskazuje na None!")
-
-    # Przejście po liście w celu sprawdzenia błędów wskaźników
-    while wezel is not None:
-        if dwukierunkowa and wezel.previous_node != poprzedni:
-            bledy.append(f"BŁĄD przy [{wezel.value}]: zły previous_node!")
-
-        poprzedni = wezel
-        wezel = wezel.next_node
-
-    if aktualna_lista.tail != poprzedni:
-        bledy.append("BŁĄD: wskaźnik tail nie wskazuje na ostatni element!")
-
-    # Rysowanie strzałek na podstawie prawdziwych połączeń
-    if aktualna_lista.head is not None:
-        wezel = aktualna_lista.head
-        czesci = [str(wezel.value)]
-        while wezel.next_node is not None:
-            nastepny = wezel.next_node
-            if dwukierunkowa and nastepny.previous_node == wezel:
-                czesci.append(" ⇄ ")
-            else:
-                czesci.append(" → ")
-            czesci.append(str(nastepny.value))
-            wezel = nastepny
-        tekst_listy = "".join(czesci)
-    else:
-        tekst_listy = "Lista jest pusta"
-
-    head_txt = aktualna_lista.head.value if aktualna_lista.head else "None"
-    tail_txt = aktualna_lista.tail.value if aktualna_lista.tail else "None"
-    tekst_listy += f"\n(head: {head_txt}, tail: {tail_txt})"
-
-    if bledy:
-        tekst_listy += "\n" + "\n".join(bledy)
-
-    etykieta_lista.config(text=f"Zawartość listy:\n{tekst_listy}")
-    etykieta_rozmiar.config(text=f"Liczba elementów: {aktualna_lista.count_elements()}")
-
-    status = f"Ostatnia akcja: {akcja}"
-    if zwrocono is not None:
-        status += f" (Zwrócono: {zwrocono})"
-    etykieta_status.config(text=status)
-
-
-def dodaj_poczatek():
-    val = pole_wartosc.get()
-    if val:
-        aktualna_lista.add_at_beginning(val)
-        pole_wartosc.delete(0, tk.END)
-        odswiez_widok(f"add_at_beginning('{val}')")
-
-
-def dodaj_koniec():
-    val = pole_wartosc.get()
-    if val:
-        aktualna_lista.add_at_end(val)
-        pole_wartosc.delete(0, tk.END)
-        odswiez_widok(f"add_at_end('{val}')")
-
-
-def usun_poczatek():
-    wynik = aktualna_lista.remove_from_beginning()
-    pole_wartosc.delete(0, tk.END)
-    odswiez_widok("remove_from_beginning()", wynik)
-
-
-def usun_koniec():
-    wynik = aktualna_lista.remove_from_end()
-    pole_wartosc.delete(0, tk.END)
-    odswiez_widok("remove_from_end()", wynik)
+        zakoncz(f"{opis} {usuniety}")
 
 
 def usun_wartosc():
-    val = pole_wartosc.get()
-    if val:
-        wynik = aktualna_lista.remove_value(val)
-        pole_wartosc.delete(0, tk.END)
-        odswiez_widok(f"remove_value('{val}')", wynik)
+    liczba = pobierz_liczbe()
+    if liczba is None:
+        return
+    usuniety = aktualna().remove_value(liczba)
+    if usuniety is None:
+        zakoncz(f"nie znaleziono wartości {liczba}")
+    else:
+        zakoncz(f"usunięto wartość {usuniety}")
 
 
 def szukaj():
-    val = pole_wartosc.get()
-    if val:
-        wynik = aktualna_lista.find(val)
-        pole_wartosc.delete(0, tk.END)
-        info = f"Node('{wynik.value}')" if wynik else "None"
-        odswiez_widok(f"find('{val}')", info)
+    liczba = pobierz_liczbe()
+    if liczba is None:
+        return
+    s = aktualna()
+    if s.find(liczba) is None:
+        zakoncz(f"nie znaleziono wartości {liczba}")
+    else:
+        poz = s.to_list().index(liczba)
+        zakoncz(f"znaleziono wartość {liczba} na pozycji {poz + 1}", poz)
 
 
-def na_liste():
-    wynik = aktualna_lista.to_list()
-    pole_wartosc.delete(0, tk.END)
-    wartosci = [str(n.value) if hasattr(n, 'value') else str(n) for n in wynik]
-    odswiez_widok("to_list()", wartosci)
+def peek():
+    komunikat.set("")
+    wartosc = aktualna().peek()
+    if wartosc is None:
+        zakoncz("kolejka jest pusta")
+    else:
+        zakoncz(f"pierwszy element: {wartosc}", 0)
 
 
-def policz():
-    wynik = aktualna_lista.count_elements()
-    pole_wartosc.delete(0, tk.END)
-    odswiez_widok("count_elements()", wynik)
+def zrob_przyciski(event=None):
+    for przycisk in ramka.winfo_children():
+        przycisk.destroy()
+    nazwa = wybor.get()
+    if nazwa == "Kolejka FIFO":
+        przyciski = [
+            ("Enqueue", lambda: dodaj("enqueue", "enqueue")),
+            ("Dequeue", lambda: usun("dequeue", "dequeue")),
+            ("Peek", peek),
+        ]
+    elif nazwa == "Stos LIFO":
+        przyciski = [
+            ("Push", lambda: dodaj("push", "push")),
+            ("Pop", lambda: usun("pop", "pop")),
+        ]
+    else:
+        przyciski = [
+            ("Dodaj na początku", lambda: dodaj("add_at_beginning", "dodano na początku")),
+            ("Dodaj na końcu", lambda: dodaj("add_at_end", "dodano na końcu")),
+            ("Usuń z początku", lambda: usun("remove_from_beginning", "usunięto z początku")),
+            ("Usuń z końca", lambda: usun("remove_from_end", "usunięto z końca")),
+            ("Usuń wartość", usun_wartosc),
+            ("Szukaj", szukaj),
+        ]
+    for tekst, komenda in przyciski:
+        ttk.Button(ramka, text=tekst, command=komenda).pack(side="left", padx=3)
+    komunikat.set("")
+    wynik.set("Ostatnia operacja: -")
+    stan["poz"] = None
+    odswiez()
 
 
-def na_liste_odwrotnie():
-    if hasattr(aktualna_lista, 'to_list_reverse'):
-        wynik = aktualna_lista.to_list_reverse()
-        pole_wartosc.delete(0, tk.END)
-        wartosci = [str(n.value) if hasattr(n, 'value') else str(n) for n in wynik]
-        odswiez_widok("to_list_reverse()", wartosci)
+def odswiez():
+    s = aktualna()
+    wartosci = s.to_list()
+    if wartosci:
+        info.set(f"Początek: {wartosci[0]}    Koniec: {wartosci[-1]}    "
+                 f"Liczba elementów: {s.count_elements()}")
+    else:
+        info.set("Początek: -    Koniec: -    Liczba elementów: 0")
+    rysuj(s, wartosci)
 
 
-okno = tk.Tk()
-okno.title("Tester List")
-okno.geometry("520x480")
+def rysuj(s, wartosci):
+    plotno.delete("all")
+    if not wartosci:
+        plotno.create_text(20, 110, text="Struktura jest pusta", anchor="w", font=("Arial", 14))
+        plotno.config(scrollregion=(0, 0, 1, 220))
+        return
 
-tk.Label(okno, text="Wybierz listę:", font=("Arial", 10, "bold")).pack(pady=5)
-lista_wyboru = ttk.Combobox(okno, values=list(struktury.keys()), state="readonly", width=25)
-lista_wyboru.set("Lista Jednokierunkowa")
-lista_wyboru.pack(pady=5)
-lista_wyboru.bind("<<ComboboxSelected>>", zmien_liste)
+    dwa = isinstance(s, DoublyLinkedList)
+    cykl = isinstance(s, (CircularSinglyLinkedList, CircularDoublyLinkedList))
+    szer, wys, odstep, x0, y0 = 70, 40, 50, 40, 90
+    n = len(wartosci)
+    srodki = []
 
-tk.Label(okno, text="Wartość:").pack(pady=5)
-pole_wartosc = tk.Entry(okno, width=30)
-pole_wartosc.pack(pady=5)
+    for i, wartosc in enumerate(wartosci):
+        x = x0 + i * (szer + odstep)
+        kolor = "#ffe066" if i == stan["poz"] else "#cfe8ff"
+        plotno.create_rectangle(x, y0, x + szer, y0 + wys, fill=kolor, width=2)
+        plotno.create_text(x + szer / 2, y0 + wys / 2, text=str(wartosc), font=("Arial", 13, "bold"))
+        srodki.append(x + szer / 2)
 
-ramka = tk.Frame(okno)
-ramka.pack(pady=10)
+    for i in range(n - 1):
+        xa = x0 + i * (szer + odstep) + szer
+        xb = xa + odstep
+        if dwa:
+            plotno.create_line(xa, y0 + 12, xb, y0 + 12, arrow=tk.LAST, width=2)
+            plotno.create_line(xb, y0 + wys - 12, xa, y0 + wys - 12, arrow=tk.LAST, width=2)
+        else:
+            plotno.create_line(xa, y0 + wys / 2, xb, y0 + wys / 2, arrow=tk.LAST, width=2)
 
-przyciski = [
-    ("add_at_beginning()", dodaj_poczatek, 0, 0),
-    ("add_at_end()", dodaj_koniec, 0, 1),
-    ("remove_from_beginning()", usun_poczatek, 1, 0),
-    ("remove_from_end()", usun_koniec, 1, 1),
-    ("remove_value()", usun_wartosc, 2, 0),
-    ("find()", szukaj, 2, 1),
-    ("to_list()", na_liste, 3, 0),
-    ("count_elements()", policz, 3, 1),
-]
+    if isinstance(s, StackLIFO):
+        etykiety = ("szczyt", "dno")
+    else:
+        etykiety = ("początek", "koniec")
+    if n == 1:
+        plotno.create_text(srodki[0], y0 - 12, text=f"{etykiety[0]} / {etykiety[1]}", font=("Arial", 9, "bold"))
+    else:
+        plotno.create_text(srodki[0], y0 - 12, text=etykiety[0], font=("Arial", 9, "bold"))
+        plotno.create_text(srodki[-1], y0 - 12, text=etykiety[1], font=("Arial", 9, "bold"))
 
-for tekst, funkcja, wiersz, kolumna in przyciski:
-    tk.Button(ramka, text=tekst, width=22, command=funkcja).grid(row=wiersz, column=kolumna, padx=5, pady=4)
+    if cykl:
+        xf, xl = srodki[0], srodki[-1]
+        dol = y0 + wys
+        plotno.create_line(xl + 28, dol, xl + 28, dol + 30, xf - 28, dol + 30, xf - 28, dol,
+                           arrow=tk.LAST, width=2, fill="#e67e22")
+        plotno.create_text((xf + xl) / 2, dol + 45, text="powrót do początku (tail → head)",
+                           fill="#e67e22")
+        if dwa:
+            plotno.create_line(xf + 28, y0, xf + 28, y0 - 35, xl - 28, y0 - 35, xl - 28, y0,
+                               arrow=tk.LAST, width=2, fill="#e67e22")
+            plotno.create_text((xf + xl) / 2, y0 - 48, text="powrót do końca (head → tail)",
+                               fill="#e67e22")
 
-przycisk_odwroc = tk.Button(ramka, text="to_list_reverse()", width=46, command=na_liste_odwrotnie, state=tk.DISABLED)
-przycisk_odwroc.grid(row=4, column=0, columnspan=2, padx=5, pady=4)
+    plotno.config(scrollregion=(0, 0, 2 * x0 + n * szer + (n - 1) * odstep, 220))
 
-etykieta_rozmiar = tk.Label(okno, text="Liczba elementów: 0", font=("Arial", 10))
-etykieta_rozmiar.pack(pady=5)
 
-etykieta_lista = tk.Label(okno, text="Zawartość listy:\nLista jest pusta\n(head: None, tail: None)", font=("Arial", 12, "bold"), fg="green")
-etykieta_lista.pack(pady=10)
+gora = tk.Frame(app_window)
+gora.pack(fill="x", padx=10, pady=10)
+combo = ttk.Combobox(gora, textvariable=wybor, values=list(STRUKTURY), state="readonly", width=32)
+combo.pack(side="left")
+combo.bind("<<ComboboxSelected>>", zrob_przyciski)
+tk.Label(gora, text="Liczba całkowita:").pack(side="left", padx=(15, 5))
+pole_wpisu = ttk.Entry(gora, textvariable=wpis, width=12)
+pole_wpisu.pack(side="left")
+pole_wpisu.bind("<Return>", lambda e: ramka.winfo_children()[0].invoke())
 
-etykieta_status = tk.Label(okno, text="Ostatnia akcja: Brak", font=("Arial", 9, "italic"), fg="blue")
-etykieta_status.pack(pady=5)
 
-okno.mainloop()
+tk.Label(app_window, textvariable=komunikat, fg="red").pack(anchor="w", padx=10)
+
+ramka = tk.Frame(app_window)
+ramka.pack(fill="x", padx=10, pady=5)
+
+plotno = tk.Canvas(app_window, bg="white", height=220)
+plotno.pack(fill="both", expand=True, padx=10, pady=5)
+pasek = ttk.Scrollbar(app_window, orient="horizontal", command=plotno.xview)
+pasek.pack(fill="x", padx=10)
+plotno.config(xscrollcommand=pasek.set)
+
+tk.Label(app_window, textvariable=info, font=("Arial", 11)).pack(anchor="w", padx=10, pady=(8, 0))
+tk.Label(app_window, textvariable=wynik, font=("Arial", 11, "bold")).pack(anchor="w", padx=10, pady=(0, 10))
+
+zrob_przyciski()
+pole_wpisu.focus_set()
+app_window.mainloop()
